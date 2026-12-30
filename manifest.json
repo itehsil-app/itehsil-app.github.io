@@ -1,0 +1,16 @@
+{
+  "name": "iTƏHSİL Elektron Jurnal",
+  "short_name": "iTƏHSİL",
+  "lang": "az",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b2e24",
+  "theme_color": "#0b2e24",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
