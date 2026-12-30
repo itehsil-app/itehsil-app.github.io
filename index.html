@@ -40,6 +40,28 @@ function open_() {
 }
 f.addEventListener("load", function () { if (f.src.indexOf("http") !== 0) return; clearTimeout(t); f.className = "on"; });
 r.addEventListener("click", open_);
+
+// Giriş açarı telefonda, app-ın öz yaddaşında qalır. Parol saxlanmır.
+var ACAR = "itehsil_giris";
+function oxu() { try { return localStorage.getItem(ACAR) || ""; } catch (e) { return ""; } }
+function yaz(x) { try { x ? localStorage.setItem(ACAR, x) : localStorage.removeItem(ACAR); } catch (e) {} }
+// Mesaj həqiqətən bizim çərçivənin içindən gəlir?
+function bizim(w) {
+  for (var i = 0; w && i < 6; i++) {
+    if (w === f.contentWindow) return true;
+    if (w === w.parent) return false;
+    w = w.parent;
+  }
+  return false;
+}
+window.addEventListener("message", function (e) {
+  if (!e.data || !e.data.ej || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !bizim(e.source)) return;
+  var k = e.data.ej;
+  if (k === "hello") e.source.postMessage({ ej: "app", token: oxu() }, e.origin);
+  else if (k === "save") { yaz(String(e.data.token || "")); e.source.postMessage({ ej: "app" }, e.origin); }
+  else if (k === "forget") yaz("");
+  else if (k === "logout" || k === "open") { if (k === "logout") yaz(""); f.className = ""; open_(); }
+});
 window.addEventListener("online", function () { if (!f.className) open_(); });
 open_();
 </script>
