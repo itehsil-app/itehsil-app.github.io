@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>iTƏHSİL video</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#p,#p iframe,iframe#p{position:absolute;inset:0;width:100%;height:100%;border:0}
+#q{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(4,17,12,.86)}
+#q div{width:min(100%,360px)}
+#q p{margin:0 0 12px;font-size:16px;font-weight:600;text-align:center}
+#q span{display:flex;gap:9px}
+#q button{flex:1;min-height:48px;border:0;border-radius:13px;background:#2ee08f;color:#06231a;font:700 16px system-ui,sans-serif;cursor:pointer}
+#q button+button{background:none;border:1.5px solid #7d988d;color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<div id="p"></div>
+<div id="q"><div><p id="m"></p><span><button type="button" id="go"></button><button type="button" id="re">Əvvəldən</button></span></div></div>
+<script>
+// Sistem bu səhifəni öz içində açır: #v=VIDEO_ID&t=SANİYƏ
+var h = new URLSearchParams(location.hash.slice(1));
+var v = /^[\w-]{11}$/.test(h.get("v") || "") ? h.get("v") : "";
+var t = Math.max(0, Math.floor(Number(h.get("t")) || 0));
+var player = null, timer = 0, last = 0;
+function say(k, x) {
+  var d = { ejv: k, id: v };
+  for (var i in x || {}) d[i] = x[i];
+  if (window.parent !== window) window.parent.postMessage(d, "*");
+}
+function where() {
+  try { return { s: Math.floor(player.getCurrentTime() || 0), d: Math.floor(player.getDuration() || 0) }; } catch (e) { return { s: 0, d: 0 }; }
+}
+function clock(s) {
+  var a = Math.floor(s / 3600), b = Math.floor(s % 3600 / 60), c = ("0" + s % 60).slice(-2);
+  return a ? a + ":" + ("0" + b).slice(-2) + ":" + c : b + ":" + c;
+}
+function start(from) {
+  document.getElementById("q").style.display = "none";
+  player.loadVideoById({ videoId: v, startSeconds: from });
+}
+function onYouTubeIframeAPIReady() {
+  if (!v) return say("err", { code: 2 });
+  player = new YT.Player("p", {
+    videoId: v,
+    playerVars: { playsinline: 1, rel: 0, hl: "az", start: t, origin: location.origin },
+    events: {
+      onReady: function () {
+        say("ready");
+        if (t < 10) return;
+        document.getElementById("m").textContent = "Sonuncu dəfə " + clock(t) + " vaxtında qalmısınız.";
+        document.getElementById("go").textContent = "Davam et";
+        document.getElementById("go").onclick = function () { start(t); };
+        document.getElementById("re").onclick = function () { start(0); };
+        document.getElementById("q").style.display = "flex";
+      },
+      onStateChange: function (e) {
+        clearInterval(timer);
+        if (e.data === 1) {
+          document.getElementById("q").style.display = "none";
+          say("play", where());
+          timer = setInterval(function () { say("time", where()); }, 5000);
+        } else if (e.data === 2) say("pause", where());
+        else if (e.data === 0) say("end", where());
+      },
+      onError: function (e) { say("err", { code: e.data }); }
+    }
+  });
+}
+var s = document.createElement("script");
+s.src = "https://www.youtube.com/iframe_api";
+s.onerror = function () { say("err", { code: 0 }); };
+document.head.appendChild(s);
+</script>
+</body>
+</html>
